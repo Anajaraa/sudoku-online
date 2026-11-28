@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -50,8 +51,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <>
       <header className="sticky top-0 z-40 border-b-2 border-[var(--kawaii-pink)] bg-white/80 backdrop-blur-sm">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
-          <Link href="/" className="font-heading text-xl font-bold text-[var(--kawaii-ink)]">
-            🐰 Sudoku Kawaii
+          <Link href="/" className="flex items-center gap-2">
+            <Image
+              src="/bunny-face.png"
+              alt=""
+              width={40}
+              height={36}
+              className="h-9 w-10 object-contain"
+              priority
+            />
+            <span className="font-heading text-xl font-bold text-[var(--kawaii-ink)]">
+              Sudoku Online
+            </span>
           </Link>
           {stage === "app" && (
             <div className="flex items-center gap-3 text-sm">
@@ -60,7 +71,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </span>
               <button
                 onClick={() => setStage("intro")}
-                className="rounded-full bg-[var(--kawaii-lavender)] px-3 py-1.5 font-semibold text-[var(--kawaii-ink)] hover:brightness-95 transition"
+                className="rounded-full bg-[var(--kawaii-pink)] px-3 py-1.5 font-semibold text-[var(--kawaii-ink)] hover:brightness-95 transition"
               >
                 📖 Como jogar
               </button>

@@ -34,8 +34,10 @@ export function SudokuBoard({ puzzle, board, selected, onSelect, locked }: Sudok
             board[selected] === value &&
             board[selected] !== "0";
 
-          const borderRight = col === 2 || col === 5 ? "3px solid #5b4b56" : "1px solid rgba(91,75,86,0.15)";
-          const borderBottom = row === 2 || row === 5 ? "3px solid #5b4b56" : "1px solid rgba(91,75,86,0.15)";
+          const borderRight =
+            col === 2 || col === 5 ? "3px solid var(--kawaii-ink)" : "1px solid rgba(74,46,57,0.15)";
+          const borderBottom =
+            row === 2 || row === 5 ? "3px solid var(--kawaii-ink)" : "1px solid rgba(74,46,57,0.15)";
 
           return (
             <button

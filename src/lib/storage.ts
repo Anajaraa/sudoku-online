@@ -1,8 +1,8 @@
 import type { PuzzleProgress, ProgressMap } from "./types";
 
-const NAME_KEY = "sudoku-kawaii:player-name";
-const PROGRESS_KEY = "sudoku-kawaii:progress";
-const SEEN_INTRO_KEY = "sudoku-kawaii:seen-intro";
+const NAME_KEY = "sudoku-online:player-name";
+const PROGRESS_KEY = "sudoku-online:progress";
+const SEEN_INTRO_KEY = "sudoku-online:seen-intro";
 
 function isBrowser() {
   return typeof window !== "undefined";

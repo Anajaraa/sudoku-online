@@ -16,8 +16,11 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "Sudoku Kawaii ✨",
+  title: "Sudoku Online",
   description: "365 sudokus fofinhos para jogar o ano todo — fácil, médio e difícil.",
+  icons: {
+    icon: "/bunny-face.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

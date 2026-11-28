@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 interface HowToPlayScreenProps {
   playerName: string;
   onFinish: () => void;
@@ -7,14 +9,21 @@ interface HowToPlayScreenProps {
 
 export function HowToPlayScreen({ playerName, onFinish }: HowToPlayScreenProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#5b4b56]/40 px-4 py-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#4a2e39]/40 px-4 py-8">
       <div className="animate-pop-in w-full max-w-lg rounded-3xl bg-white/95 p-6 sm:p-8 shadow-xl border-4 border-[var(--kawaii-pink)]">
-        <div className="text-center text-5xl mb-2 animate-float">🐰🌸</div>
+        <Image
+          src="/bunny-face.png"
+          alt=""
+          width={96}
+          height={86}
+          className="mx-auto mb-2 h-20 w-auto animate-float"
+          priority
+        />
         <h1 className="font-heading text-center text-2xl sm:text-3xl font-bold text-[var(--kawaii-ink)] mb-1">
           Oi, {playerName}! Vamos jogar?
         </h1>
         <p className="text-center text-[var(--kawaii-ink-soft)] mb-6">
-          Aqui vai um resuminho rapidinho de como funciona o Sudoku Kawaii:
+          Aqui vai um resuminho rapidinho de como funciona o Sudoku Online:
         </p>
 
         <ul className="space-y-3 text-sm sm:text-base mb-6">

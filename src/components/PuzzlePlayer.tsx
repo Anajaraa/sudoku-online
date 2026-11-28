@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SudokuBoard } from "./SudokuBoard";
@@ -163,19 +164,40 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6">
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Image
+            src="/bunny-face.png"
+            alt=""
+            width={36}
+            height={32}
+            className="h-8 w-9 object-contain"
+          />
+          <div>
+            <h2 className="font-heading text-lg sm:text-xl font-bold leading-tight text-[var(--kawaii-ink)]">
+              {DIFFICULTY_LABELS[difficulty]} #{localId}
+            </h2>
+            <p className="text-xs text-[var(--kawaii-ink-soft)]">Complete o tabuleiro</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-bold text-[var(--kawaii-ink)] shadow-sm">
+          🕐 {formatTime(displayElapsed)}
+        </div>
+      </div>
+
+      <div className="mb-4 flex items-center justify-between gap-2">
         <Link
           href="/"
-          className="rounded-full bg-white/70 px-3 py-1.5 text-sm font-semibold text-[var(--kawaii-ink-soft)] hover:bg-white transition"
+          className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-[var(--kawaii-ink-soft)] shadow-sm hover:bg-[var(--kawaii-pink)]/50 transition"
         >
           ← Voltar
         </Link>
-        <h2 className="font-heading text-lg sm:text-xl font-bold text-[var(--kawaii-ink)]">
-          {DIFFICULTY_LABELS[difficulty]} · #{localId}
-        </h2>
-        <div className="rounded-full bg-white/70 px-3 py-1.5 text-sm font-bold text-[var(--kawaii-ink)]">
-          ⏱️ {formatTime(displayElapsed)}
-        </div>
+        <button
+          onClick={handleRestart}
+          className="rounded-full bg-[var(--kawaii-peach)] px-3 py-1.5 text-sm font-semibold text-[var(--kawaii-ink)] shadow-sm hover:brightness-95 transition"
+        >
+          🔄 Novo jogo
+        </button>
       </div>
 
       <SudokuBoard
@@ -188,21 +210,18 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
 
       <NumberPad onInput={handleInput} disabled={status === "completed" || selected === null} />
 
-      <div className="mt-4 text-center">
-        <button
-          onClick={handleRestart}
-          className="text-sm font-semibold text-[var(--kawaii-ink-soft)] underline-offset-2 hover:underline"
-        >
-          🔄 Reiniciar este sudoku
-        </button>
-      </div>
-
       {status === "completed" && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#5b4b56]/40 px-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#4a2e39]/40 px-4">
           <div className="animate-pop-in w-full max-w-sm rounded-3xl bg-white p-6 sm:p-8 text-center shadow-xl border-4 border-[var(--kawaii-mint)]">
-            <div className="text-5xl mb-2 animate-float">🎉🐰🌸</div>
+            <Image
+              src="/bunny-face.png"
+              alt=""
+              width={96}
+              height={86}
+              className="mx-auto mb-2 h-16 w-auto animate-float"
+            />
             <h3 className="font-heading text-2xl font-bold text-[var(--kawaii-ink)] mb-1">
-              Yay! Completo!
+              Yay! Completo! 🎉
             </h3>
             <p className="text-[var(--kawaii-ink-soft)] mb-1">
               Seu tempo: <strong>{formatTime(displayElapsed)}</strong>

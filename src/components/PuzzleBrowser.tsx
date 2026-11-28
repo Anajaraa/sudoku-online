@@ -6,18 +6,6 @@ import { DIFFICULTIES, DIFFICULTY_LABELS, getPuzzleList } from "@/lib/sudoku-dat
 import { getAllProgress, formatTime } from "@/lib/storage";
 import type { Difficulty, ProgressMap } from "@/lib/types";
 
-const DIFFICULTY_EMOJI: Record<Difficulty, string> = {
-  easy: "🌸",
-  medium: "🌟",
-  hard: "🔥",
-};
-
-const DIFFICULTY_STYLES: Record<Difficulty, string> = {
-  easy: "data-[active=true]:bg-[var(--kawaii-mint)]",
-  medium: "data-[active=true]:bg-[#ffe9b8]",
-  hard: "data-[active=true]:bg-[#ffc9c9]",
-};
-
 export function PuzzleBrowser() {
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");
   const [progress, setProgress] = useState<ProgressMap>({});
@@ -54,15 +42,14 @@ export function PuzzleBrowser() {
         {DIFFICULTIES.map((d) => (
           <button
             key={d}
-            data-active={difficulty === d}
             onClick={() => setDifficulty(d)}
-            className={`rounded-2xl px-4 py-2 font-heading font-bold border-2 transition ${
+            className={`rounded-full px-5 py-2 font-heading font-bold transition ${
               difficulty === d
-                ? `border-[var(--kawaii-pink-deep)] ${DIFFICULTY_STYLES[d]}`
-                : "border-transparent bg-white/70 text-[var(--kawaii-ink-soft)]"
+                ? "bg-[var(--kawaii-pink-deep)] text-white shadow-md"
+                : "bg-white text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50"
             }`}
           >
-            {DIFFICULTY_EMOJI[d]} {DIFFICULTY_LABELS[d]}
+            {DIFFICULTY_LABELS[d]}
           </button>
         ))}
       </div>

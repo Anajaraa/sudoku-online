@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 
 interface NameScreenProps {
@@ -22,14 +23,21 @@ export function NameScreen({ initialName = "", onSubmit }: NameScreenProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#5b4b56]/40 px-4 py-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#4a2e39]/40 px-4 py-8">
       <form
         onSubmit={handleSubmit}
-        className="animate-pop-in w-full max-w-sm rounded-3xl bg-white/95 p-6 sm:p-8 shadow-xl border-4 border-[var(--kawaii-lavender)] text-center"
+        className="animate-pop-in w-full max-w-sm rounded-3xl bg-white/95 p-6 sm:p-8 shadow-xl border-4 border-[var(--kawaii-pink)] text-center"
       >
-        <div className="text-5xl mb-3 animate-float">🧸✨</div>
+        <Image
+          src="/bunny-face.png"
+          alt=""
+          width={96}
+          height={86}
+          className="mx-auto mb-3 h-20 w-auto animate-float"
+          priority
+        />
         <h1 className="font-heading text-2xl font-bold text-[var(--kawaii-ink)] mb-1">
-          Bem-vindo(a) ao Sudoku Kawaii!
+          Bem-vindo(a) ao Sudoku Online!
         </h1>
         <p className="text-[var(--kawaii-ink-soft)] mb-5">
           Como você gostaria de ser chamado(a)?
