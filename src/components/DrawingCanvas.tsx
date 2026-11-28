@@ -5,7 +5,6 @@ import { getDrawing, saveDrawing } from "@/lib/storage";
 
 export type DrawMode = "input" | "pencil" | "eraser";
 
-const CANVAS_SIZE = 640;
 const PENCIL_COLOR = "rgba(70, 70, 75, 0.8)";
 const PENCIL_WIDTH = 2.5;
 const ERASER_WIDTH = 26;
@@ -22,20 +21,46 @@ export function DrawingCanvas({ puzzleId, resetToken, mode, className = "" }: Dr
   const isDrawingRef = useRef(false);
   const lastPointRef = useRef<{ x: number; y: number } | null>(null);
 
-  // Loads this puzzle's saved doodle (or blanks the canvas) whenever the
-  // puzzle changes or a reset is requested; intentionally not reactive to
-  // `mode`, which only affects how future strokes are drawn.
+  // Keeps the canvas's backing resolution matched 1:1 to its rendered box
+  // (which spans the full content width, not just the square board — it
+  // isn't necessarily square), redrawing the saved doodle any time the box
+  // resizes so strokes never stretch/distort.
   useEffect(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const saved = getDrawing(puzzleId);
-    if (saved) {
-      const img = new window.Image();
-      img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      img.src = saved;
+    if (!canvas) return;
+
+    function redraw() {
+      const canvas = canvasRef.current;
+      const ctx = canvas?.getContext("2d");
+      if (!canvas || !ctx) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const saved = getDrawing(puzzleId);
+      if (saved) {
+        const img = new window.Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        img.src = saved;
+      }
     }
+
+    function resize() {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(1, Math.round(rect.width));
+      const height = Math.max(1, Math.round(rect.height));
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+        redraw();
+      }
+    }
+
+    resize();
+    redraw();
+
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    return () => observer.disconnect();
   }, [puzzleId, resetToken]);
 
   function getPoint(e: React.PointerEvent<HTMLCanvasElement>) {
@@ -111,8 +136,6 @@ export function DrawingCanvas({ puzzleId, resetToken, mode, className = "" }: Dr
   return (
     <canvas
       ref={canvasRef}
-      width={CANVAS_SIZE}
-      height={CANVAS_SIZE}
       className={`h-full w-full ${className}`}
       style={{ pointerEvents: mode === "input" ? "none" : "auto", touchAction: "none" }}
       onPointerDown={handlePointerDown}

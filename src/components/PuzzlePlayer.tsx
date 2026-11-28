@@ -229,19 +229,25 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
         </button>
       </div>
 
-      <div className="relative mx-auto w-full max-w-[min(92vw,520px)] aspect-square rounded-[28px] bg-white p-5 sm:p-7 shadow-sm">
-        <SudokuBoard
-          puzzle={puzzle.puzzle}
-          board={board}
-          selected={selected}
-          onSelect={setSelected}
-          locked={status === "completed"}
-        />
+      {/* Wraps the board card AND the margin beside it, so the drawing
+          layer below can cover the whole content width (you can doodle
+          past the edges of the board, not just inside its white frame),
+          while staying clear of every clickable control around it. */}
+      <div className="relative">
+        <div className="relative mx-auto w-full max-w-[min(92vw,520px)] aspect-square rounded-[28px] bg-white p-5 sm:p-7 shadow-sm">
+          <SudokuBoard
+            puzzle={puzzle.puzzle}
+            board={board}
+            selected={selected}
+            onSelect={setSelected}
+            locked={status === "completed"}
+          />
+        </div>
         <DrawingCanvas
           puzzleId={puzzle.id}
           resetToken={drawingResetToken}
           mode={drawMode}
-          className="absolute inset-0 rounded-[28px]"
+          className="absolute inset-0"
         />
       </div>
 
