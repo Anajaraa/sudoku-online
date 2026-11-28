@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SudokuBoard } from "./SudokuBoard";
 import { NumberPad } from "./NumberPad";
-import { getProgress, saveProgress, formatTime } from "@/lib/storage";
+import { DrawingCanvas, type DrawMode } from "./DrawingCanvas";
+import { getProgress, saveProgress, clearDrawing, formatTime } from "@/lib/storage";
 import { DIFFICULTY_LABELS, getPuzzleList } from "@/lib/sudoku-data";
 import type { Difficulty, PuzzleRecord } from "@/lib/types";
 
@@ -20,6 +21,8 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
   const [status, setStatus] = useState<"in-progress" | "completed">("in-progress");
   const [displayElapsed, setDisplayElapsed] = useState(0);
   const [bestTimeMs, setBestTimeMs] = useState<number | null>(null);
+  const [drawMode, setDrawMode] = useState<DrawMode>("input");
+  const [drawingResetToken, setDrawingResetToken] = useState(0);
 
   const baseElapsedRef = useRef(0);
   const startTimestampRef = useRef(0);
@@ -33,6 +36,7 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
     // component type, new `puzzle` prop), it does not remount.
     const prog = getProgress(puzzle.id);
     setSelected(null);
+    setDrawMode("input");
 
     if (prog?.status === "completed") {
       setBoard(prog.board || puzzle.puzzle);
@@ -125,7 +129,7 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      if (status === "completed") return;
+      if (status === "completed" || drawMode !== "input") return;
       if (e.key >= "1" && e.key <= "9") handleInput(e.key);
       if (e.key === "0" || e.key === "Backspace" || e.key === "Delete") handleInput("0");
       if (selected !== null) {
@@ -139,7 +143,7 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selected, status, handleInput]);
+  }, [selected, status, drawMode, handleInput]);
 
   function handleRestart() {
     baseElapsedRef.current = 0;
@@ -148,6 +152,9 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
     setStatus("in-progress");
     setDisplayElapsed(0);
     setSelected(null);
+    setDrawMode("input");
+    clearDrawing(puzzle.id);
+    setDrawingResetToken((t) => t + 1);
     saveProgress(puzzle.id, {
       status: "in-progress",
       board: puzzle.puzzle,
@@ -156,6 +163,11 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
       bestTimeMs,
       completedAt: null,
     });
+  }
+
+  function handleClearDrawing() {
+    clearDrawing(puzzle.id);
+    setDrawingResetToken((t) => t + 1);
   }
 
   const siblingList = getPuzzleList(difficulty);
@@ -200,15 +212,66 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
         </button>
       </div>
 
-      <SudokuBoard
-        puzzle={puzzle.puzzle}
-        board={board}
-        selected={selected}
-        onSelect={setSelected}
-        locked={status === "completed"}
-      />
+      <div className="relative mx-auto w-full max-w-[min(92vw,520px)] aspect-square rounded-[28px] bg-white p-3 sm:p-5 shadow-sm">
+        <SudokuBoard
+          puzzle={puzzle.puzzle}
+          board={board}
+          selected={selected}
+          onSelect={setSelected}
+          locked={status === "completed"}
+        />
+        <DrawingCanvas
+          puzzleId={puzzle.id}
+          resetToken={drawingResetToken}
+          mode={drawMode}
+          className="absolute inset-0 rounded-[28px]"
+        />
+      </div>
 
-      <NumberPad onInput={handleInput} disabled={status === "completed" || selected === null} />
+      <div className="mx-auto mt-3 flex max-w-[min(92vw,520px)] items-center justify-center gap-2">
+        <button
+          onClick={() => setDrawMode("input")}
+          className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${
+            drawMode === "input"
+              ? "bg-[var(--kawaii-pink-deep)] text-white shadow-md"
+              : "bg-white text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50"
+          }`}
+        >
+          🔢 Números
+        </button>
+        <button
+          onClick={() => setDrawMode("pencil")}
+          className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${
+            drawMode === "pencil"
+              ? "bg-[var(--kawaii-pink-deep)] text-white shadow-md"
+              : "bg-white text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50"
+          }`}
+        >
+          ✏️ Lápis
+        </button>
+        <button
+          onClick={() => setDrawMode("eraser")}
+          className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${
+            drawMode === "eraser"
+              ? "bg-[var(--kawaii-pink-deep)] text-white shadow-md"
+              : "bg-white text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50"
+          }`}
+        >
+          🧽 Borracha
+        </button>
+        <button
+          onClick={handleClearDrawing}
+          title="Limpar rabiscos"
+          className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50 transition"
+        >
+          🗑️
+        </button>
+      </div>
+
+      <NumberPad
+        onInput={handleInput}
+        disabled={status === "completed" || selected === null || drawMode !== "input"}
+      />
 
       {status === "completed" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#4a2e39]/40 px-4">

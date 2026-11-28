@@ -3,6 +3,7 @@ import type { PuzzleProgress, ProgressMap } from "./types";
 const NAME_KEY = "sudoku-online:player-name";
 const PROGRESS_KEY = "sudoku-online:progress";
 const SEEN_INTRO_KEY = "sudoku-online:seen-intro";
+const DRAWING_KEY_PREFIX = "sudoku-online:drawing:";
 
 function isBrowser() {
   return typeof window !== "undefined";
@@ -55,6 +56,21 @@ export function saveProgress(puzzleId: number, progress: PuzzleProgress) {
   const map = readProgressMap();
   map[puzzleId] = progress;
   writeProgressMap(map);
+}
+
+export function getDrawing(puzzleId: number): string | null {
+  if (!isBrowser()) return null;
+  return window.localStorage.getItem(DRAWING_KEY_PREFIX + puzzleId);
+}
+
+export function saveDrawing(puzzleId: number, dataUrl: string) {
+  if (!isBrowser()) return;
+  window.localStorage.setItem(DRAWING_KEY_PREFIX + puzzleId, dataUrl);
+}
+
+export function clearDrawing(puzzleId: number) {
+  if (!isBrowser()) return;
+  window.localStorage.removeItem(DRAWING_KEY_PREFIX + puzzleId);
 }
 
 export function formatTime(ms: number): string {

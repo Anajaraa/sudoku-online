@@ -8,14 +8,24 @@ interface SudokuBoardProps {
   selected: number | null;
   onSelect: (index: number) => void;
   locked: boolean;
+  className?: string;
 }
 
-export function SudokuBoard({ puzzle, board, selected, onSelect, locked }: SudokuBoardProps) {
+export function SudokuBoard({
+  puzzle,
+  board,
+  selected,
+  onSelect,
+  locked,
+  className = "",
+}: SudokuBoardProps) {
   const selRow = selected !== null ? Math.floor(selected / 9) : null;
   const selCol = selected !== null ? selected % 9 : null;
 
   return (
-    <div className="mx-auto w-full max-w-[min(92vw,520px)] aspect-square rounded-2xl overflow-hidden border-[3px] border-[var(--kawaii-ink)] shadow-lg bg-[var(--kawaii-ink)]">
+    <div
+      className={`h-full w-full rounded-2xl overflow-hidden border-[3px] border-[var(--kawaii-ink)] shadow-lg bg-[var(--kawaii-ink)] ${className}`}
+    >
       <div className="grid grid-cols-9 grid-rows-9 gap-[2px] h-full w-full">
         {Array.from({ length: 81 }, (_, i) => {
           const row = Math.floor(i / 9);
