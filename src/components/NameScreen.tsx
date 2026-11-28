@@ -1,0 +1,57 @@
+"use client";
+
+import { useState } from "react";
+
+interface NameScreenProps {
+  initialName?: string;
+  onSubmit: (name: string) => void;
+}
+
+export function NameScreen({ initialName = "", onSubmit }: NameScreenProps) {
+  const [name, setName] = useState(initialName);
+  const [touched, setTouched] = useState(false);
+
+  const trimmed = name.trim();
+  const isValid = trimmed.length > 0;
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setTouched(true);
+    if (!isValid) return;
+    onSubmit(trimmed);
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#5b4b56]/40 px-4 py-8">
+      <form
+        onSubmit={handleSubmit}
+        className="animate-pop-in w-full max-w-sm rounded-3xl bg-white/95 p-6 sm:p-8 shadow-xl border-4 border-[var(--kawaii-lavender)] text-center"
+      >
+        <div className="text-5xl mb-3 animate-float">🧸✨</div>
+        <h1 className="font-heading text-2xl font-bold text-[var(--kawaii-ink)] mb-1">
+          Bem-vindo(a) ao Sudoku Kawaii!
+        </h1>
+        <p className="text-[var(--kawaii-ink-soft)] mb-5">
+          Como você gostaria de ser chamado(a)?
+        </p>
+        <input
+          autoFocus
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Seu nome"
+          maxLength={24}
+          className="w-full rounded-2xl border-2 border-[var(--kawaii-pink)] bg-white px-4 py-3 text-center text-lg font-semibold text-[var(--kawaii-ink)] outline-none focus:border-[var(--kawaii-pink-deep)] mb-2"
+        />
+        {touched && !isValid && (
+          <p className="text-sm text-rose-500 mb-2">Digite um nome para continuar :)</p>
+        )}
+        <button
+          type="submit"
+          className="mt-3 w-full rounded-2xl bg-[var(--kawaii-pink-deep)] text-white font-heading font-bold text-lg py-3 shadow-md hover:brightness-105 active:scale-[0.98] transition"
+        >
+          Continuar 🌸
+        </button>
+      </form>
+    </div>
+  );
+}

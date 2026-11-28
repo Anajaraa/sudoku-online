@@ -1,0 +1,236 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { SudokuBoard } from "./SudokuBoard";
+import { NumberPad } from "./NumberPad";
+import { getProgress, saveProgress, formatTime } from "@/lib/storage";
+import { DIFFICULTY_LABELS, getPuzzleList } from "@/lib/sudoku-data";
+import type { Difficulty, PuzzleRecord } from "@/lib/types";
+
+interface PuzzlePlayerProps {
+  difficulty: Difficulty;
+  puzzle: PuzzleRecord;
+}
+
+export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
+  const [board, setBoard] = useState(puzzle.puzzle);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [status, setStatus] = useState<"in-progress" | "completed">("in-progress");
+  const [displayElapsed, setDisplayElapsed] = useState(0);
+  const [bestTimeMs, setBestTimeMs] = useState<number | null>(null);
+
+  const baseElapsedRef = useRef(0);
+  const startTimestampRef = useRef(0);
+
+  // Hydrates client-only state (localStorage) once after mount; intentionally
+  // not a reactive sync, so react-hooks/set-state-in-effect doesn't apply here.
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    // Explicitly reset every piece of state below: React reuses this
+    // component instance across "Próximo sudoku" navigations (same
+    // component type, new `puzzle` prop), it does not remount.
+    const prog = getProgress(puzzle.id);
+    setSelected(null);
+
+    if (prog?.status === "completed") {
+      setBoard(prog.board || puzzle.puzzle);
+      setBestTimeMs(prog.bestTimeMs ?? null);
+      setStatus("completed");
+      setDisplayElapsed(prog.elapsedMs);
+      baseElapsedRef.current = prog.elapsedMs;
+      return;
+    }
+
+    const base = prog?.elapsedMs ?? 0;
+    setBoard(prog?.board || puzzle.puzzle);
+    setBestTimeMs(prog?.bestTimeMs ?? null);
+    setStatus("in-progress");
+    setDisplayElapsed(base);
+    baseElapsedRef.current = base;
+    startTimestampRef.current = Date.now();
+    saveProgress(puzzle.id, {
+      status: "in-progress",
+      board: prog?.board || puzzle.puzzle,
+      startedAt: Date.now(),
+      elapsedMs: base,
+      bestTimeMs: prog?.bestTimeMs ?? null,
+      completedAt: null,
+    });
+  }, [puzzle.id, puzzle.puzzle]);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  useEffect(() => {
+    if (status !== "in-progress") return;
+    const interval = setInterval(() => {
+      const elapsed = baseElapsedRef.current + (Date.now() - startTimestampRef.current);
+      setDisplayElapsed(elapsed);
+      saveProgress(puzzle.id, {
+        status: "in-progress",
+        board,
+        startedAt: startTimestampRef.current,
+        elapsedMs: elapsed,
+        bestTimeMs,
+        completedAt: null,
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [status, board, puzzle.id, bestTimeMs]);
+
+  const finishPuzzle = useCallback(
+    (finalBoard: string) => {
+      const finalElapsed =
+        baseElapsedRef.current + (Date.now() - startTimestampRef.current);
+      const newBest =
+        bestTimeMs === null ? finalElapsed : Math.min(bestTimeMs, finalElapsed);
+      setStatus("completed");
+      setDisplayElapsed(finalElapsed);
+      setBestTimeMs(newBest);
+      saveProgress(puzzle.id, {
+        status: "completed",
+        board: finalBoard,
+        startedAt: startTimestampRef.current,
+        elapsedMs: finalElapsed,
+        bestTimeMs: newBest,
+        completedAt: Date.now(),
+      });
+    },
+    [bestTimeMs, puzzle.id]
+  );
+
+  const handleInput = useCallback(
+    (value: string) => {
+      if (selected === null || status === "completed") return;
+      if (puzzle.puzzle[selected] !== "0") return;
+      setBoard((prev) => {
+        const next = prev.slice(0, selected) + value + prev.slice(selected + 1);
+        if (!next.includes("0") && next === puzzle.solution) {
+          finishPuzzle(next);
+        } else {
+          saveProgress(puzzle.id, {
+            status: "in-progress",
+            board: next,
+            startedAt: startTimestampRef.current,
+            elapsedMs: baseElapsedRef.current + (Date.now() - startTimestampRef.current),
+            bestTimeMs,
+            completedAt: null,
+          });
+        }
+        return next;
+      });
+    },
+    [selected, status, puzzle, finishPuzzle, bestTimeMs]
+  );
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (status === "completed") return;
+      if (e.key >= "1" && e.key <= "9") handleInput(e.key);
+      if (e.key === "0" || e.key === "Backspace" || e.key === "Delete") handleInput("0");
+      if (selected !== null) {
+        const row = Math.floor(selected / 9);
+        const col = selected % 9;
+        if (e.key === "ArrowUp" && row > 0) setSelected(selected - 9);
+        if (e.key === "ArrowDown" && row < 8) setSelected(selected + 9);
+        if (e.key === "ArrowLeft" && col > 0) setSelected(selected - 1);
+        if (e.key === "ArrowRight" && col < 8) setSelected(selected + 1);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selected, status, handleInput]);
+
+  function handleRestart() {
+    baseElapsedRef.current = 0;
+    startTimestampRef.current = Date.now();
+    setBoard(puzzle.puzzle);
+    setStatus("in-progress");
+    setDisplayElapsed(0);
+    setSelected(null);
+    saveProgress(puzzle.id, {
+      status: "in-progress",
+      board: puzzle.puzzle,
+      startedAt: Date.now(),
+      elapsedMs: 0,
+      bestTimeMs,
+      completedAt: null,
+    });
+  }
+
+  const siblingList = getPuzzleList(difficulty);
+  const nextPuzzle = siblingList.find((p) => p.id === puzzle.id + 1);
+  const localId = puzzle.id - siblingList[0].id + 1;
+
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-6">
+      <div className="mb-4 flex items-center justify-between">
+        <Link
+          href="/"
+          className="rounded-full bg-white/70 px-3 py-1.5 text-sm font-semibold text-[var(--kawaii-ink-soft)] hover:bg-white transition"
+        >
+          ← Voltar
+        </Link>
+        <h2 className="font-heading text-lg sm:text-xl font-bold text-[var(--kawaii-ink)]">
+          {DIFFICULTY_LABELS[difficulty]} · #{localId}
+        </h2>
+        <div className="rounded-full bg-white/70 px-3 py-1.5 text-sm font-bold text-[var(--kawaii-ink)]">
+          ⏱️ {formatTime(displayElapsed)}
+        </div>
+      </div>
+
+      <SudokuBoard
+        puzzle={puzzle.puzzle}
+        board={board}
+        selected={selected}
+        onSelect={setSelected}
+        locked={status === "completed"}
+      />
+
+      <NumberPad onInput={handleInput} disabled={status === "completed" || selected === null} />
+
+      <div className="mt-4 text-center">
+        <button
+          onClick={handleRestart}
+          className="text-sm font-semibold text-[var(--kawaii-ink-soft)] underline-offset-2 hover:underline"
+        >
+          🔄 Reiniciar este sudoku
+        </button>
+      </div>
+
+      {status === "completed" && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#5b4b56]/40 px-4">
+          <div className="animate-pop-in w-full max-w-sm rounded-3xl bg-white p-6 sm:p-8 text-center shadow-xl border-4 border-[var(--kawaii-mint)]">
+            <div className="text-5xl mb-2 animate-float">🎉🐰🌸</div>
+            <h3 className="font-heading text-2xl font-bold text-[var(--kawaii-ink)] mb-1">
+              Yay! Completo!
+            </h3>
+            <p className="text-[var(--kawaii-ink-soft)] mb-1">
+              Seu tempo: <strong>{formatTime(displayElapsed)}</strong>
+            </p>
+            {bestTimeMs !== null && (
+              <p className="text-sm text-[var(--kawaii-ink-soft)] mb-4">
+                Melhor tempo: {formatTime(bestTimeMs)}
+              </p>
+            )}
+            <div className="flex flex-col gap-2 mt-4">
+              {nextPuzzle && (
+                <Link
+                  href={`/puzzle/${difficulty}/${nextPuzzle.id}`}
+                  className="rounded-2xl bg-[var(--kawaii-pink-deep)] text-white font-heading font-bold py-3 shadow-md hover:brightness-105 transition"
+                >
+                  Próximo sudoku ➜
+                </Link>
+              )}
+              <Link
+                href="/"
+                className="rounded-2xl bg-[var(--kawaii-lavender)] text-[var(--kawaii-ink)] font-heading font-bold py-3 hover:brightness-95 transition"
+              >
+                Voltar para a lista
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

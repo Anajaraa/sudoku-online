@@ -1,0 +1,66 @@
+"use client";
+
+interface HowToPlayScreenProps {
+  playerName: string;
+  onFinish: () => void;
+}
+
+export function HowToPlayScreen({ playerName, onFinish }: HowToPlayScreenProps) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#5b4b56]/40 px-4 py-8">
+      <div className="animate-pop-in w-full max-w-lg rounded-3xl bg-white/95 p-6 sm:p-8 shadow-xl border-4 border-[var(--kawaii-pink)]">
+        <div className="text-center text-5xl mb-2 animate-float">🐰🌸</div>
+        <h1 className="font-heading text-center text-2xl sm:text-3xl font-bold text-[var(--kawaii-ink)] mb-1">
+          Oi, {playerName}! Vamos jogar?
+        </h1>
+        <p className="text-center text-[var(--kawaii-ink-soft)] mb-6">
+          Aqui vai um resuminho rapidinho de como funciona o Sudoku Kawaii:
+        </p>
+
+        <ul className="space-y-3 text-sm sm:text-base mb-6">
+          <li className="flex gap-3 items-start">
+            <span className="text-xl">🔢</span>
+            <span>
+              Preencha a grade 9x9 com números de <strong>1 a 9</strong>.
+            </span>
+          </li>
+          <li className="flex gap-3 items-start">
+            <span className="text-xl">📏</span>
+            <span>
+              Cada <strong>linha</strong>, cada <strong>coluna</strong> e cada{" "}
+              <strong>quadrado 3x3</strong> deve ter todos os números de 1 a 9, sem repetir.
+            </span>
+          </li>
+          <li className="flex gap-3 items-start">
+            <span className="text-xl">🎨</span>
+            <span>
+              Cada quadrado 3x3 tem uma <strong>cor fofinha</strong> diferente — os números que
+              você digitar aparecem pintados com a cor do quadrado onde estão.
+            </span>
+          </li>
+          <li className="flex gap-3 items-start">
+            <span className="text-xl">⏱️</span>
+            <span>
+              O <strong>cronômetro</strong> começa quando você abre um sudoku e para quando você
+              termina — seu tempo fica registradinho.
+            </span>
+          </li>
+          <li className="flex gap-3 items-start">
+            <span className="text-xl">🌈</span>
+            <span>
+              Escolha entre <strong>365 sudokus</strong>: Fácil, Médio ou Difícil, um pra cada dia
+              do ano!
+            </span>
+          </li>
+        </ul>
+
+        <button
+          onClick={onFinish}
+          className="w-full rounded-2xl bg-[var(--kawaii-pink-deep)] text-white font-heading font-bold text-lg py-3 shadow-md hover:brightness-105 active:scale-[0.98] transition"
+        >
+          Vamos jogar! ✨
+        </button>
+      </div>
+    </div>
+  );
+}
