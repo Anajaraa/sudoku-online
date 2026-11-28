@@ -193,7 +193,7 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6">
-      <div className="mb-3 flex items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Image
             src="/bunny.png"
@@ -245,7 +245,7 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
         />
       </div>
 
-      <div className="mx-auto mt-3 flex max-w-[min(92vw,520px)] items-center justify-center gap-2">
+      <div className="mx-auto mt-3 flex max-w-[min(92vw,520px)] flex-wrap items-center justify-center gap-2">
         <button
           onClick={() => setDrawMode((m) => (m === "pencil" ? "input" : "pencil"))}
           className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${

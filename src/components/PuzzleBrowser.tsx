@@ -25,7 +25,7 @@ export function PuzzleBrowser() {
   ).length;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
+    <div className="mx-auto max-w-2xl px-4 py-8">
       <div className="mb-6 rounded-3xl bg-white/80 border-2 border-[var(--kawaii-pink)] px-5 py-4 text-center">
         <p className="font-heading text-lg font-bold text-[var(--kawaii-ink)]">
           {totalCompleted} / 365 sudokus completos ✅
