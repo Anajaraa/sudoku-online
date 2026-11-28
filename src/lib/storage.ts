@@ -41,7 +41,11 @@ function readProgressMap(): ProgressMap {
 
 function writeProgressMap(map: ProgressMap) {
   if (!isBrowser()) return;
-  window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(map));
+  try {
+    window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(map));
+  } catch (err) {
+    console.warn("Não foi possível salvar o progresso do sudoku:", err);
+  }
 }
 
 export function getProgress(puzzleId: number): PuzzleProgress | undefined {
@@ -65,7 +69,11 @@ export function getDrawing(puzzleId: number): string | null {
 
 export function saveDrawing(puzzleId: number, dataUrl: string) {
   if (!isBrowser()) return;
-  window.localStorage.setItem(DRAWING_KEY_PREFIX + puzzleId, dataUrl);
+  try {
+    window.localStorage.setItem(DRAWING_KEY_PREFIX + puzzleId, dataUrl);
+  } catch (err) {
+    console.warn("Não foi possível salvar o rabisco do sudoku:", err);
+  }
 }
 
 export function clearDrawing(puzzleId: number) {

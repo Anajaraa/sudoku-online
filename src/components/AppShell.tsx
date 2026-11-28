@@ -53,11 +53,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
           <Link href="/" className="flex items-center gap-2.5">
             <Image
-              src="/bunny-face.png"
+              src="/bunny.png"
               alt=""
-              width={40}
-              height={36}
-              className="h-10 w-11 object-contain"
+              width={434}
+              height={670}
+              className="h-12 w-auto object-contain"
               priority
             />
             <div className="leading-tight">

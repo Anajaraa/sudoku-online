@@ -26,6 +26,10 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
 
   const baseElapsedRef = useRef(0);
   const startTimestampRef = useRef(0);
+  const boardRef = useRef(board);
+  useEffect(() => {
+    boardRef.current = board;
+  }, [board]);
 
   // Hydrates client-only state (localStorage) once after mount; intentionally
   // not a reactive sync, so react-hooks/set-state-in-effect doesn't apply here.
@@ -67,20 +71,31 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
 
   useEffect(() => {
     if (status !== "in-progress") return;
-    const interval = setInterval(() => {
+
+    function persistNow() {
       const elapsed = baseElapsedRef.current + (Date.now() - startTimestampRef.current);
       setDisplayElapsed(elapsed);
       saveProgress(puzzle.id, {
         status: "in-progress",
-        board,
+        board: boardRef.current,
         startedAt: startTimestampRef.current,
         elapsedMs: elapsed,
         bestTimeMs,
         completedAt: null,
       });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [status, board, puzzle.id, bestTimeMs]);
+    }
+
+    const interval = setInterval(persistNow, 1000);
+    // Also flush immediately when the tab is backgrounded/closed, so the
+    // player never loses more than the current instant's progress.
+    document.addEventListener("visibilitychange", persistNow);
+    window.addEventListener("pagehide", persistNow);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", persistNow);
+      window.removeEventListener("pagehide", persistNow);
+    };
+  }, [status, puzzle.id, bestTimeMs]);
 
   const finishPuzzle = useCallback(
     (finalBoard: string) => {
@@ -107,24 +122,26 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
     (value: string) => {
       if (selected === null || status === "completed") return;
       if (puzzle.puzzle[selected] !== "0") return;
-      setBoard((prev) => {
-        const next = prev.slice(0, selected) + value + prev.slice(selected + 1);
-        if (!next.includes("0") && next === puzzle.solution) {
-          finishPuzzle(next);
-        } else {
-          saveProgress(puzzle.id, {
-            status: "in-progress",
-            board: next,
-            startedAt: startTimestampRef.current,
-            elapsedMs: baseElapsedRef.current + (Date.now() - startTimestampRef.current),
-            bestTimeMs,
-            completedAt: null,
-          });
-        }
-        return next;
-      });
+      // Compute `next` and persist it as plain steps, not inside the
+      // setBoard updater: a thrown error from a side effect (e.g. a
+      // localStorage write) inside an updater aborts the state update
+      // itself, silently discarding the digit the player just typed.
+      const next = board.slice(0, selected) + value + board.slice(selected + 1);
+      setBoard(next);
+      if (!next.includes("0") && next === puzzle.solution) {
+        finishPuzzle(next);
+      } else {
+        saveProgress(puzzle.id, {
+          status: "in-progress",
+          board: next,
+          startedAt: startTimestampRef.current,
+          elapsedMs: baseElapsedRef.current + (Date.now() - startTimestampRef.current),
+          bestTimeMs,
+          completedAt: null,
+        });
+      }
     },
-    [selected, status, puzzle, finishPuzzle, bestTimeMs]
+    [board, selected, status, puzzle, finishPuzzle, bestTimeMs]
   );
 
   useEffect(() => {
@@ -179,11 +196,11 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
       <div className="mb-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Image
-            src="/bunny-face.png"
+            src="/bunny.png"
             alt=""
-            width={36}
-            height={32}
-            className="h-8 w-9 object-contain"
+            width={434}
+            height={670}
+            className="h-10 w-auto object-contain"
           />
           <div>
             <h2 className="font-heading text-lg sm:text-xl font-extrabold leading-tight text-[var(--kawaii-ink)]">
