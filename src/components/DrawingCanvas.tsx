@@ -136,7 +136,7 @@ export function DrawingCanvas({ puzzleId, resetToken, mode, className = "" }: Dr
   return (
     <canvas
       ref={canvasRef}
-      className={`h-full w-full ${className}`}
+      className={`h-full w-full ${mode !== "input" ? "outline-dashed outline-2 outline-[var(--kawaii-pink-deep)]/40" : ""} ${className}`}
       style={{ pointerEvents: mode === "input" ? "none" : "auto", touchAction: "none" }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
