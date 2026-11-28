@@ -193,7 +193,7 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="mx-auto mb-3 flex max-w-[min(92vw,520px)] flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Image
             src="/bunny.png"
@@ -214,7 +214,7 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
         </div>
       </div>
 
-      <div className="mb-4 flex items-center justify-between gap-2">
+      <div className="mx-auto mb-4 flex max-w-[min(92vw,520px)] items-center justify-between gap-2">
         <Link
           href="/"
           className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-[var(--kawaii-ink-soft)] shadow-sm hover:bg-[var(--kawaii-pink)]/50 transition"
