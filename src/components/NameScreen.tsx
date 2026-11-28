@@ -29,11 +29,11 @@ export function NameScreen({ initialName = "", onSubmit }: NameScreenProps) {
         className="animate-pop-in w-full max-w-sm rounded-3xl bg-white/95 p-6 sm:p-8 shadow-xl border-4 border-[var(--kawaii-pink)] text-center"
       >
         <Image
-          src="/bunny-face.png"
+          src="/bunny.png"
           alt=""
-          width={96}
-          height={86}
-          className="mx-auto mb-3 h-20 w-auto animate-float"
+          width={434}
+          height={670}
+          className="mx-auto mb-3 h-28 w-auto animate-float"
           priority
         />
         <h1 className="font-heading text-2xl font-bold text-[var(--kawaii-ink)] mb-1">

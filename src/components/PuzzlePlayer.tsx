@@ -186,7 +186,7 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
             className="h-8 w-9 object-contain"
           />
           <div>
-            <h2 className="font-heading text-lg sm:text-xl font-bold leading-tight text-[var(--kawaii-ink)]">
+            <h2 className="font-heading text-lg sm:text-xl font-extrabold leading-tight text-[var(--kawaii-ink)]">
               {DIFFICULTY_LABELS[difficulty]} #{localId}
             </h2>
             <p className="text-xs text-[var(--kawaii-ink-soft)]">Complete o tabuleiro</p>
@@ -212,7 +212,7 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
         </button>
       </div>
 
-      <div className="relative mx-auto w-full max-w-[min(92vw,520px)] aspect-square rounded-[28px] bg-white p-3 sm:p-5 shadow-sm">
+      <div className="relative mx-auto w-full max-w-[min(92vw,520px)] aspect-square rounded-[28px] bg-white p-5 sm:p-7 shadow-sm">
         <SudokuBoard
           puzzle={puzzle.puzzle}
           board={board}
@@ -230,17 +230,7 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
 
       <div className="mx-auto mt-3 flex max-w-[min(92vw,520px)] items-center justify-center gap-2">
         <button
-          onClick={() => setDrawMode("input")}
-          className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${
-            drawMode === "input"
-              ? "bg-[var(--kawaii-pink-deep)] text-white shadow-md"
-              : "bg-white text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50"
-          }`}
-        >
-          🔢 Números
-        </button>
-        <button
-          onClick={() => setDrawMode("pencil")}
+          onClick={() => setDrawMode((m) => (m === "pencil" ? "input" : "pencil"))}
           className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${
             drawMode === "pencil"
               ? "bg-[var(--kawaii-pink-deep)] text-white shadow-md"
@@ -250,7 +240,7 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
           ✏️ Lápis
         </button>
         <button
-          onClick={() => setDrawMode("eraser")}
+          onClick={() => setDrawMode((m) => (m === "eraser" ? "input" : "eraser"))}
           className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${
             drawMode === "eraser"
               ? "bg-[var(--kawaii-pink-deep)] text-white shadow-md"
@@ -261,10 +251,9 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
         </button>
         <button
           onClick={handleClearDrawing}
-          title="Limpar rabiscos"
           className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50 transition"
         >
-          🗑️
+          🗑️ Limpar
         </button>
       </div>
 
@@ -277,11 +266,11 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#4a2e39]/40 px-4">
           <div className="animate-pop-in w-full max-w-sm rounded-3xl bg-white p-6 sm:p-8 text-center shadow-xl border-4 border-[var(--kawaii-mint)]">
             <Image
-              src="/bunny-face.png"
+              src="/bunny.png"
               alt=""
-              width={96}
-              height={86}
-              className="mx-auto mb-2 h-16 w-auto animate-float"
+              width={434}
+              height={670}
+              className="mx-auto mb-2 h-24 w-auto animate-float"
             />
             <h3 className="font-heading text-2xl font-bold text-[var(--kawaii-ink)] mb-1">
               Yay! Completo! 🎉

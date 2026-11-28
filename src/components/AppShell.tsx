@@ -51,18 +51,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <>
       <header className="sticky top-0 z-40 border-b-2 border-[var(--kawaii-pink)] bg-white/80 backdrop-blur-sm">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-2.5">
             <Image
               src="/bunny-face.png"
               alt=""
               width={40}
               height={36}
-              className="h-9 w-10 object-contain"
+              className="h-10 w-11 object-contain"
               priority
             />
-            <span className="font-heading text-xl font-bold text-[var(--kawaii-ink)]">
-              Sudoku Online
-            </span>
+            <div className="leading-tight">
+              <div className="font-heading text-xl font-extrabold text-[var(--kawaii-ink)]">
+                Sudoku Online
+              </div>
+              <div className="text-xs text-[var(--kawaii-ink-soft)]">Complete o tabuleiro</div>
+            </div>
           </Link>
           {stage === "app" && (
             <div className="flex items-center gap-3 text-sm">
@@ -81,6 +84,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <main className="flex-1">{stage === "app" ? children : null}</main>
+
+      <footer className="border-t-2 border-[var(--kawaii-pink)] py-5 text-center text-sm text-[var(--kawaii-ink-soft)]">
+        Projetado por{" "}
+        <a
+          href="https://github.com/Anajaraa"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-[var(--kawaii-ink)] hover:text-[var(--kawaii-pink-deep)] transition"
+        >
+          Anajara Lucas
+        </a>{" "}
+        · desenvolvido em parceria com Claude
+      </footer>
 
       {stage === "name" && (
         <NameScreen initialName={name} onSubmit={handleNameSubmit} />
