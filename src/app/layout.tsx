@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   title: "Sudoku Online",
   description: "365 sudokus fofinhos para jogar o ano todo — fácil, médio e difícil.",
   icons: {
-    icon: "/bunny-face.png",
+    icon: "/heart-m-icon.svg",
   },
 };
 
