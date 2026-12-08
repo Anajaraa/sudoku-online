@@ -62,7 +62,9 @@ export function PuzzleBrowser() {
             "bg-[var(--kawaii-surface)] border-[var(--kawaii-ink-soft)]/30 text-[var(--kawaii-ink-soft)]";
           let badge = "";
           if (status === "in-progress") {
-            cellClass = "bg-[#fff3c4] border-[#f0c766] text-[var(--kawaii-ink)]";
+            // Fixed yellow bg (doesn't darken in dark mode), so the text must
+            // stay the fixed dark board-ink, not the theme-reactive ink color.
+            cellClass = "bg-[#fff3c4] border-[#f0c766] text-[var(--board-ink)]";
             badge = "⏳";
           } else if (status === "completed") {
             cellClass = "bg-[var(--kawaii-mint)] border-[#7bd79a] text-[var(--kawaii-ink)]";
