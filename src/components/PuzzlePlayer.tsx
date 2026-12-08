@@ -6,7 +6,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SudokuBoard } from "./SudokuBoard";
 import { NumberPad } from "./NumberPad";
 import { DrawingCanvas, type DrawMode } from "./DrawingCanvas";
-import { getProgress, saveProgress, clearDrawing, formatTime } from "@/lib/storage";
+import {
+  getProgress,
+  saveProgress,
+  clearDrawing,
+  formatTime,
+  getShowTimer,
+  setShowTimer,
+} from "@/lib/storage";
 import { DIFFICULTY_LABELS, getPuzzleList } from "@/lib/sudoku-data";
 import type { Difficulty, PuzzleRecord } from "@/lib/types";
 
@@ -23,6 +30,7 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
   const [bestTimeMs, setBestTimeMs] = useState<number | null>(null);
   const [drawMode, setDrawMode] = useState<DrawMode>("input");
   const [drawingResetToken, setDrawingResetToken] = useState(0);
+  const [showTimer, setShowTimerState] = useState(true);
 
   const baseElapsedRef = useRef(0);
   const startTimestampRef = useRef(0);
@@ -30,6 +38,20 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
   useEffect(() => {
     boardRef.current = board;
   }, [board]);
+
+  // Hydrates the show/hide-timer preference once after mount; it's a global
+  // setting (not per-puzzle), so it doesn't belong in the reset effect below.
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    setShowTimerState(getShowTimer());
+  }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  function handleToggleTimer() {
+    const next = !showTimer;
+    setShowTimerState(next);
+    setShowTimer(next);
+  }
 
   // Hydrates client-only state (localStorage) once after mount; intentionally
   // not a reactive sync, so react-hooks/set-state-in-effect doesn't apply here.
@@ -209,15 +231,20 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
             <p className="text-xs text-[var(--kawaii-ink-soft)]">Complete o tabuleiro</p>
           </div>
         </div>
-        <div className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-bold text-[var(--kawaii-ink)] shadow-sm">
-          🕐 {formatTime(displayElapsed)}
-        </div>
+        <button
+          type="button"
+          onClick={handleToggleTimer}
+          title={showTimer ? "Esconder tempo" : "Mostrar tempo"}
+          className="flex items-center gap-1.5 rounded-full bg-[var(--kawaii-surface)] px-3 py-1.5 text-sm font-bold text-[var(--kawaii-ink)] shadow-sm hover:brightness-95 transition"
+        >
+          {showTimer ? `🕐 ${formatTime(displayElapsed)}` : "🙈 Tempo oculto"}
+        </button>
       </div>
 
       <div className="mx-auto mb-4 flex max-w-[min(92vw,520px)] items-center justify-between gap-2">
         <Link
           href="/"
-          className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-[var(--kawaii-ink-soft)] shadow-sm hover:bg-[var(--kawaii-pink)]/50 transition"
+          className="rounded-full bg-[var(--kawaii-surface)] px-3 py-1.5 text-sm font-semibold text-[var(--kawaii-ink-soft)] shadow-sm hover:bg-[var(--kawaii-pink)]/50 transition"
         >
           ← Voltar
         </Link>
@@ -234,7 +261,7 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
           past the edges of the board, not just inside its white frame),
           while staying clear of every clickable control around it. */}
       <div className="relative">
-        <div className="relative mx-auto w-full max-w-[min(92vw,520px)] aspect-square rounded-[28px] bg-white p-5 sm:p-7 shadow-sm">
+        <div className="relative mx-auto w-full max-w-[min(92vw,520px)] aspect-square rounded-[28px] bg-[var(--kawaii-surface)] p-5 sm:p-7 shadow-sm">
           <SudokuBoard
             puzzle={puzzle.puzzle}
             board={board}
@@ -257,7 +284,7 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
           className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${
             drawMode === "pencil"
               ? "bg-[var(--kawaii-pink-deep)] text-white shadow-md"
-              : "bg-white text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50"
+              : "bg-[var(--kawaii-surface)] text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50"
           }`}
         >
           ✏️ Lápis
@@ -267,14 +294,14 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
           className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${
             drawMode === "eraser"
               ? "bg-[var(--kawaii-pink-deep)] text-white shadow-md"
-              : "bg-white text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50"
+              : "bg-[var(--kawaii-surface)] text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50"
           }`}
         >
           🧽 Borracha
         </button>
         <button
           onClick={handleClearDrawing}
-          className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50 transition"
+          className="rounded-full bg-[var(--kawaii-surface)] px-3 py-1.5 text-sm font-semibold text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50 transition"
         >
           🗑️ Limpar
         </button>
@@ -286,8 +313,8 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
       />
 
       {status === "completed" && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#4a2e39]/40 px-4">
-          <div className="animate-pop-in w-full max-w-sm rounded-3xl bg-white p-6 sm:p-8 text-center shadow-xl border-4 border-[var(--kawaii-mint)]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--kawaii-overlay)] px-4">
+          <div className="animate-pop-in w-full max-w-sm rounded-3xl bg-[var(--kawaii-surface)] p-6 sm:p-8 text-center shadow-xl border-4 border-[var(--kawaii-mint)]">
             <Image
               src="/bunny.png"
               alt=""

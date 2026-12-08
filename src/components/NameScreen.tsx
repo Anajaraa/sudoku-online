@@ -23,10 +23,10 @@ export function NameScreen({ initialName = "", onSubmit }: NameScreenProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#4a2e39]/40 px-4 py-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--kawaii-overlay)] px-4 py-8">
       <form
         onSubmit={handleSubmit}
-        className="animate-pop-in w-full max-w-sm rounded-3xl bg-white/95 p-6 sm:p-8 shadow-xl border-4 border-[var(--kawaii-pink)] text-center"
+        className="animate-pop-in w-full max-w-sm rounded-3xl bg-[var(--kawaii-surface)]/95 p-6 sm:p-8 shadow-xl border-4 border-[var(--kawaii-pink)] text-center"
       >
         <Image
           src="/bunny.png"
@@ -48,7 +48,7 @@ export function NameScreen({ initialName = "", onSubmit }: NameScreenProps) {
           onChange={(e) => setName(e.target.value)}
           placeholder="Seu nome"
           maxLength={24}
-          className="w-full rounded-2xl border-2 border-[var(--kawaii-pink)] bg-white px-4 py-3 text-center text-lg font-semibold text-[var(--kawaii-ink)] outline-none focus:border-[var(--kawaii-pink-deep)] mb-2"
+          className="w-full rounded-2xl border-2 border-[var(--kawaii-pink)] bg-[var(--kawaii-surface)] px-4 py-3 text-center text-lg font-semibold text-[var(--kawaii-ink)] outline-none focus:border-[var(--kawaii-pink-deep)] mb-2"
         />
         {touched && !isValid && (
           <p className="text-sm text-rose-500 mb-2">Digite um nome para continuar :)</p>

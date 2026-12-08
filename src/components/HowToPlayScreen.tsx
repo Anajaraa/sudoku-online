@@ -9,8 +9,8 @@ interface HowToPlayScreenProps {
 
 export function HowToPlayScreen({ playerName, onFinish }: HowToPlayScreenProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#4a2e39]/40 px-4 py-8">
-      <div className="animate-pop-in w-full max-w-lg rounded-3xl bg-white/95 p-6 sm:p-8 shadow-xl border-4 border-[var(--kawaii-pink)]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--kawaii-overlay)] px-4 py-8">
+      <div className="animate-pop-in w-full max-w-lg rounded-3xl bg-[var(--kawaii-surface)]/95 p-6 sm:p-8 shadow-xl border-4 border-[var(--kawaii-pink)]">
         <Image
           src="/bunny.png"
           alt=""

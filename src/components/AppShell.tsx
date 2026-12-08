@@ -11,6 +11,7 @@ import {
 } from "@/lib/storage";
 import { NameScreen } from "./NameScreen";
 import { HowToPlayScreen } from "./HowToPlayScreen";
+import { ThemeToggle } from "./ThemeToggle";
 
 type Stage = "loading" | "name" | "intro" | "app";
 
@@ -49,7 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b-2 border-[var(--kawaii-pink)] bg-white/80 backdrop-blur-sm">
+      <header className="sticky top-0 z-40 border-b-2 border-[var(--kawaii-pink)] bg-[var(--kawaii-surface)]/80 backdrop-blur-sm">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
           <Link href="/" className="flex items-center gap-2.5">
             <Image
@@ -67,19 +68,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="text-xs text-[var(--kawaii-ink-soft)]">Complete o tabuleiro</div>
             </div>
           </Link>
-          {stage === "app" && (
-            <div className="flex items-center gap-3 text-sm">
-              <span className="hidden sm:inline text-[var(--kawaii-ink-soft)]">
-                Oi, <strong className="text-[var(--kawaii-ink)]">{name}</strong>! 🌸
-              </span>
-              <button
-                onClick={() => setStage("intro")}
-                className="rounded-full bg-[var(--kawaii-pink)] px-3 py-1.5 font-semibold text-[var(--kawaii-ink)] hover:brightness-95 transition"
-              >
-                📖 Como jogar
-              </button>
-            </div>
-          )}
+          <div className="flex items-center gap-3 text-sm">
+            {stage === "app" && (
+              <>
+                <span className="hidden sm:inline text-[var(--kawaii-ink-soft)]">
+                  Oi, <strong className="text-[var(--kawaii-ink)]">{name}</strong>! 🌸
+                </span>
+                <button
+                  onClick={() => setStage("intro")}
+                  className="rounded-full bg-[var(--kawaii-pink)] px-3 py-1.5 font-semibold text-[var(--kawaii-ink)] hover:brightness-95 transition"
+                >
+                  📖 Como jogar
+                </button>
+              </>
+            )}
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 

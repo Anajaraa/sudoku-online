@@ -4,9 +4,34 @@ const NAME_KEY = "sudoku-online:player-name";
 const PROGRESS_KEY = "sudoku-online:progress";
 const SEEN_INTRO_KEY = "sudoku-online:seen-intro";
 const DRAWING_KEY_PREFIX = "sudoku-online:drawing:";
+const THEME_KEY = "sudoku-online:theme";
+const SHOW_TIMER_KEY = "sudoku-online:show-timer";
+
+export type Theme = "light" | "dark";
 
 function isBrowser() {
   return typeof window !== "undefined";
+}
+
+export function getStoredTheme(): Theme | null {
+  if (!isBrowser()) return null;
+  const value = window.localStorage.getItem(THEME_KEY);
+  return value === "light" || value === "dark" ? value : null;
+}
+
+export function setStoredTheme(theme: Theme) {
+  if (!isBrowser()) return;
+  window.localStorage.setItem(THEME_KEY, theme);
+}
+
+export function getShowTimer(): boolean {
+  if (!isBrowser()) return true;
+  return window.localStorage.getItem(SHOW_TIMER_KEY) !== "0";
+}
+
+export function setShowTimer(show: boolean) {
+  if (!isBrowser()) return;
+  window.localStorage.setItem(SHOW_TIMER_KEY, show ? "1" : "0");
 }
 
 export function getPlayerName(): string | null {

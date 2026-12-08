@@ -26,7 +26,7 @@ export function PuzzleBrowser() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
-      <div className="mb-6 rounded-3xl bg-white/80 border-2 border-[var(--kawaii-pink)] px-5 py-4 text-center">
+      <div className="mb-6 rounded-3xl bg-[var(--kawaii-surface)]/80 border-2 border-[var(--kawaii-pink)] px-5 py-4 text-center">
         <p className="font-heading text-lg font-bold text-[var(--kawaii-ink)]">
           {totalCompleted} / 365 sudokus completos ✅
         </p>
@@ -46,7 +46,7 @@ export function PuzzleBrowser() {
             className={`rounded-full px-5 py-2 font-heading font-bold transition ${
               difficulty === d
                 ? "bg-[var(--kawaii-pink-deep)] text-white shadow-md"
-                : "bg-white text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50"
+                : "bg-[var(--kawaii-surface)] text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50"
             }`}
           >
             {DIFFICULTY_LABELS[d]}
@@ -59,7 +59,7 @@ export function PuzzleBrowser() {
           const prog = progress[p.id];
           const status = prog?.status ?? "not-started";
           let cellClass =
-            "bg-white border-[var(--kawaii-ink-soft)]/30 text-[var(--kawaii-ink-soft)]";
+            "bg-[var(--kawaii-surface)] border-[var(--kawaii-ink-soft)]/30 text-[var(--kawaii-ink-soft)]";
           let badge = "";
           if (status === "in-progress") {
             cellClass = "bg-[#fff3c4] border-[#f0c766] text-[var(--kawaii-ink)]";

@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* --board-ink: fixed, non-theme-reactive ink color for the sudoku grid
+   itself (pastel box colors, frame, given-digit text). The grid always
+   stays in its light/cozy palette; only the chrome around it goes dark. */
 :root {
   --kawaii-cream: #fdf4ef;
   --kawaii-pink: #ffe2ec;
@@ -9,6 +14,22 @@
   --kawaii-mint: #d9f7e6;
   --kawaii-ink: #4a2e39;
   --kawaii-ink-soft: #8c6b74;
+  --kawaii-surface: #ffffff;
+  --kawaii-overlay: rgba(74, 46, 57, 0.4);
+  --board-ink: #4a2e39;
+}
+
+.dark {
+  --kawaii-cream: #201720;
+  --kawaii-pink: #3d2733;
+  --kawaii-pink-deep: #f588b3;
+  --kawaii-peach: #4a3526;
+  --kawaii-lavender: #352c4a;
+  --kawaii-mint: #1f3b2e;
+  --kawaii-ink: #f5e6ee;
+  --kawaii-ink-soft: #c7a3b3;
+  --kawaii-surface: #2b2130;
+  --kawaii-overlay: rgba(0, 0, 0, 0.6);
 }
 
 @theme inline {
