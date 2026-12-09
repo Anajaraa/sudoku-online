@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { CheckCircle2, Hourglass } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { DIFFICULTIES, DIFFICULTY_LABELS, getPuzzleList } from "@/lib/sudoku-data";
 import { getAllProgress, formatTime } from "@/lib/storage";
 import type { Difficulty, ProgressMap } from "@/lib/types";
@@ -27,8 +29,9 @@ export function PuzzleBrowser() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
       <div className="mb-6 rounded-3xl bg-[var(--kawaii-surface)]/80 border-2 border-[var(--kawaii-pink)] px-5 py-4 text-center">
-        <p className="font-heading text-lg font-bold text-[var(--kawaii-ink)]">
-          {totalCompleted} / 365 sudokus completos ✅
+        <p className="flex items-center justify-center gap-1.5 font-heading text-lg font-bold text-[var(--kawaii-ink)]">
+          <span>{totalCompleted} / 365 sudokus completos</span>
+          <CheckCircle2 className="size-5 text-[#3fae63]" />
         </p>
         <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-[var(--kawaii-pink)]/30">
           <div
@@ -60,15 +63,15 @@ export function PuzzleBrowser() {
           const status = prog?.status ?? "not-started";
           let cellClass =
             "bg-[var(--kawaii-surface)] border-[var(--kawaii-ink-soft)]/30 text-[var(--kawaii-ink-soft)]";
-          let badge = "";
+          let badge: ReactNode = null;
           if (status === "in-progress") {
             // Fixed yellow bg (doesn't darken in dark mode), so the text must
             // stay the fixed dark board-ink, not the theme-reactive ink color.
             cellClass = "bg-[#fff3c4] border-[#f0c766] text-[var(--board-ink)]";
-            badge = "⏳";
+            badge = <Hourglass className="size-3 text-[#c99a12]" />;
           } else if (status === "completed") {
             cellClass = "bg-[var(--kawaii-mint)] border-[#7bd79a] text-[var(--kawaii-ink)]";
-            badge = "✅";
+            badge = <CheckCircle2 className="size-3 text-[#3fae63]" />;
           }
 
           const localId = p.id - (list[0]?.id ?? 0) + 1;
@@ -86,7 +89,9 @@ export function PuzzleBrowser() {
             >
               {localId}
               {badge && (
-                <span className="absolute -top-1.5 -right-1.5 text-xs">{badge}</span>
+                <span className="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-[var(--kawaii-surface)] shadow-sm">
+                  {badge}
+                </span>
               )}
             </Link>
           );

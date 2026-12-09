@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { Flower2 } from "lucide-react";
 import { useState } from "react";
 
 interface NameScreenProps {
@@ -55,9 +56,9 @@ export function NameScreen({ initialName = "", onSubmit }: NameScreenProps) {
         )}
         <button
           type="submit"
-          className="mt-3 w-full rounded-2xl bg-[var(--kawaii-pink-deep)] text-white font-heading font-bold text-lg py-3 shadow-md hover:brightness-105 active:scale-[0.98] transition"
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--kawaii-pink-deep)] text-white font-heading font-bold text-lg py-3 shadow-md hover:brightness-105 active:scale-[0.98] transition"
         >
-          Continuar 🌸
+          Continuar <Flower2 className="size-5" />
         </button>
       </form>
     </div>

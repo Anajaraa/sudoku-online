@@ -2,6 +2,17 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Clock,
+  Eraser,
+  EyeOff,
+  PartyPopper,
+  Pencil,
+  RotateCcw,
+  Trash2,
+} from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SudokuBoard } from "./SudokuBoard";
 import { NumberPad } from "./NumberPad";
@@ -237,22 +248,32 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
           title={showTimer ? "Esconder tempo" : "Mostrar tempo"}
           className="flex items-center gap-1.5 rounded-full bg-[var(--kawaii-surface)] px-3 py-1.5 text-sm font-bold text-[var(--kawaii-ink)] shadow-sm hover:brightness-95 transition"
         >
-          {showTimer ? `🕐 ${formatTime(displayElapsed)}` : "🙈 Tempo oculto"}
+          {showTimer ? (
+            <>
+              <Clock className="size-4" />
+              <span>{formatTime(displayElapsed)}</span>
+            </>
+          ) : (
+            <>
+              <EyeOff className="size-4" />
+              <span>Tempo oculto</span>
+            </>
+          )}
         </button>
       </div>
 
       <div className="mx-auto mb-4 flex max-w-[min(92vw,520px)] items-center justify-between gap-2">
         <Link
           href="/"
-          className="rounded-full bg-[var(--kawaii-surface)] px-3 py-1.5 text-sm font-semibold text-[var(--kawaii-ink-soft)] shadow-sm hover:bg-[var(--kawaii-pink)]/50 transition"
+          className="flex items-center gap-1 rounded-full bg-[var(--kawaii-surface)] px-3 py-1.5 text-sm font-semibold text-[var(--kawaii-ink-soft)] shadow-sm hover:bg-[var(--kawaii-pink)]/50 transition"
         >
-          ← Voltar
+          <ArrowLeft className="size-4" /> Voltar
         </Link>
         <button
           onClick={handleRestart}
-          className="rounded-full bg-[var(--kawaii-peach)] px-3 py-1.5 text-sm font-semibold text-[var(--kawaii-ink)] shadow-sm hover:brightness-95 transition"
+          className="flex items-center gap-1.5 rounded-full bg-[var(--kawaii-peach)] px-3 py-1.5 text-sm font-semibold text-[var(--kawaii-ink)] shadow-sm hover:brightness-95 transition"
         >
-          🔄 Novo jogo
+          <RotateCcw className="size-4" /> Novo jogo
         </button>
       </div>
 
@@ -281,29 +302,29 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
       <div className="mx-auto mt-3 flex max-w-[min(92vw,520px)] flex-wrap items-center justify-center gap-2">
         <button
           onClick={() => setDrawMode((m) => (m === "pencil" ? "input" : "pencil"))}
-          className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${
+          className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition ${
             drawMode === "pencil"
               ? "bg-[var(--kawaii-pink-deep)] text-white shadow-md"
               : "bg-[var(--kawaii-surface)] text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50"
           }`}
         >
-          ✏️ Lápis
+          <Pencil className="size-4" /> Lápis
         </button>
         <button
           onClick={() => setDrawMode((m) => (m === "eraser" ? "input" : "eraser"))}
-          className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${
+          className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition ${
             drawMode === "eraser"
               ? "bg-[var(--kawaii-pink-deep)] text-white shadow-md"
               : "bg-[var(--kawaii-surface)] text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50"
           }`}
         >
-          🧽 Borracha
+          <Eraser className="size-4" /> Borracha
         </button>
         <button
           onClick={handleClearDrawing}
-          className="rounded-full bg-[var(--kawaii-surface)] px-3 py-1.5 text-sm font-semibold text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50 transition"
+          className="flex items-center gap-1.5 rounded-full bg-[var(--kawaii-surface)] px-3 py-1.5 text-sm font-semibold text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50 transition"
         >
-          🗑️ Limpar
+          <Trash2 className="size-4" /> Limpar
         </button>
       </div>
 
@@ -322,8 +343,8 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
               height={670}
               className="mx-auto mb-2 h-24 w-auto animate-float"
             />
-            <h3 className="font-heading text-2xl font-bold text-[var(--kawaii-ink)] mb-1">
-              Yay! Completo! 🎉
+            <h3 className="font-heading text-2xl font-bold text-[var(--kawaii-ink)] mb-1 flex items-center justify-center gap-2">
+              Yay! Completo! <PartyPopper className="size-6" />
             </h3>
             <p className="text-[var(--kawaii-ink-soft)] mb-1">
               Seu tempo: <strong>{formatTime(displayElapsed)}</strong>
@@ -337,9 +358,9 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
               {nextPuzzle && (
                 <Link
                   href={`/puzzle/${difficulty}/${nextPuzzle.id}`}
-                  className="rounded-2xl bg-[var(--kawaii-pink-deep)] text-white font-heading font-bold py-3 shadow-md hover:brightness-105 transition"
+                  className="flex items-center justify-center gap-2 rounded-2xl bg-[var(--kawaii-pink-deep)] text-white font-heading font-bold py-3 shadow-md hover:brightness-105 transition"
                 >
-                  Próximo sudoku ➜
+                  Próximo sudoku <ArrowRight className="size-5" />
                 </Link>
               )}
               <Link

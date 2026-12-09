@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Moon, Sun } from "lucide-react";
 import { setStoredTheme, type Theme } from "@/lib/storage";
 
 export function ThemeToggle() {
@@ -27,9 +28,9 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"}
       title={theme === "dark" ? "Modo claro" : "Modo escuro"}
-      className="flex items-center justify-center rounded-full bg-[var(--kawaii-pink)] h-9 w-9 text-base hover:brightness-95 transition"
+      className="flex items-center justify-center rounded-full bg-[var(--kawaii-pink)] h-9 w-9 text-[var(--kawaii-ink)] hover:brightness-95 transition"
     >
-      {theme === "dark" ? "☀️" : "🌙"}
+      {theme === "dark" ? <Sun className="size-5" /> : <Moon className="size-5" />}
     </button>
   );
 }

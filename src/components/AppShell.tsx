@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { BookOpen, Flower2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   getPlayerName,
@@ -71,14 +72,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-3 text-sm">
             {stage === "app" && (
               <>
-                <span className="hidden sm:inline text-[var(--kawaii-ink-soft)]">
-                  Oi, <strong className="text-[var(--kawaii-ink)]">{name}</strong>! 🌸
+                <span className="hidden sm:inline-flex items-center gap-1 text-[var(--kawaii-ink-soft)]">
+                  <span>
+                    Oi, <strong className="text-[var(--kawaii-ink)]">{name}</strong>!
+                  </span>
+                  <Flower2 className="size-4" />
                 </span>
                 <button
                   onClick={() => setStage("intro")}
-                  className="rounded-full bg-[var(--kawaii-pink)] px-3 py-1.5 font-semibold text-[var(--kawaii-ink)] hover:brightness-95 transition"
+                  className="flex items-center gap-1.5 rounded-full bg-[var(--kawaii-pink)] px-3 py-1.5 font-semibold text-[var(--kawaii-ink)] hover:brightness-95 transition"
                 >
-                  📖 Como jogar
+                  <BookOpen className="size-4" /> Como jogar
                 </button>
               </>
             )}

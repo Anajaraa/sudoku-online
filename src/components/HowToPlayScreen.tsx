@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { Clock, Grid3x3, Palette, Rainbow, Ruler, Sparkles } from "lucide-react";
 
 interface HowToPlayScreenProps {
   playerName: string;
@@ -28,34 +29,34 @@ export function HowToPlayScreen({ playerName, onFinish }: HowToPlayScreenProps) 
 
         <ul className="space-y-3 text-sm sm:text-base mb-6">
           <li className="flex gap-3 items-start">
-            <span className="text-xl">🔢</span>
+            <Grid3x3 className="size-5 shrink-0 text-[var(--kawaii-pink-deep)]" />
             <span>
               Preencha a grade 9x9 com números de <strong>1 a 9</strong>.
             </span>
           </li>
           <li className="flex gap-3 items-start">
-            <span className="text-xl">📏</span>
+            <Ruler className="size-5 shrink-0 text-[var(--kawaii-pink-deep)]" />
             <span>
               Cada <strong>linha</strong>, cada <strong>coluna</strong> e cada{" "}
               <strong>quadrado 3x3</strong> deve ter todos os números de 1 a 9, sem repetir.
             </span>
           </li>
           <li className="flex gap-3 items-start">
-            <span className="text-xl">🎨</span>
+            <Palette className="size-5 shrink-0 text-[var(--kawaii-pink-deep)]" />
             <span>
               Cada quadrado 3x3 tem uma <strong>cor fofinha</strong> diferente — os números que
               você digitar aparecem pintados com a cor do quadrado onde estão.
             </span>
           </li>
           <li className="flex gap-3 items-start">
-            <span className="text-xl">⏱️</span>
+            <Clock className="size-5 shrink-0 text-[var(--kawaii-pink-deep)]" />
             <span>
               O <strong>cronômetro</strong> começa quando você abre um sudoku e para quando você
               termina — seu tempo fica registradinho.
             </span>
           </li>
           <li className="flex gap-3 items-start">
-            <span className="text-xl">🌈</span>
+            <Rainbow className="size-5 shrink-0 text-[var(--kawaii-pink-deep)]" />
             <span>
               Escolha entre <strong>365 sudokus</strong>: Fácil, Médio ou Difícil, um pra cada dia
               do ano!
@@ -65,9 +66,9 @@ export function HowToPlayScreen({ playerName, onFinish }: HowToPlayScreenProps) 
 
         <button
           onClick={onFinish}
-          className="w-full rounded-2xl bg-[var(--kawaii-pink-deep)] text-white font-heading font-bold text-lg py-3 shadow-md hover:brightness-105 active:scale-[0.98] transition"
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--kawaii-pink-deep)] text-white font-heading font-bold text-lg py-3 shadow-md hover:brightness-105 active:scale-[0.98] transition"
         >
-          Vamos jogar! ✨
+          Vamos jogar! <Sparkles className="size-5" />
         </button>
       </div>
     </div>
