@@ -2,24 +2,52 @@
 
 import { useEffect, useRef } from "react";
 import { getDrawing, saveDrawing } from "@/lib/storage";
+import { prepareMnistInput, recognizeDigitImage } from "@/lib/digitRecognizer";
 
-export type DrawMode = "input" | "pencil" | "eraser";
+export type DrawMode = "input" | "pencil" | "eraser" | "write";
 
 const PENCIL_COLOR = "rgba(70, 70, 75, 0.8)";
 const PENCIL_WIDTH = 2.5;
 const ERASER_WIDTH = 26;
+const WRITE_COLOR = "#6C63D9";
+const WRITE_WIDTH = 6;
+// Below this softmax confidence, a written digit is too ambiguous to trust —
+// the scratch is cleared but the cell is left untouched so the player can
+// just try writing it again.
+const WRITE_CONFIDENCE_THRESHOLD = 0.55;
+// How long to wait after the last stroke before recognizing, so multi-stroke
+// digits (a "4" lifted mid-draw, a crossed "7") get combined into one attempt.
+const WRITE_DEBOUNCE_MS = 550;
+
+interface Point {
+  x: number;
+  y: number;
+}
 
 interface DrawingCanvasProps {
   puzzleId: number;
   resetToken: number;
   mode: DrawMode;
+  boardRef: React.RefObject<HTMLDivElement | null>;
+  selectedCell: number | null;
+  onRecognizedDigit: (digit: number) => void;
   className?: string;
 }
 
-export function DrawingCanvas({ puzzleId, resetToken, mode, className = "" }: DrawingCanvasProps) {
+export function DrawingCanvas({
+  puzzleId,
+  resetToken,
+  mode,
+  boardRef,
+  selectedCell,
+  onRecognizedDigit,
+  className = "",
+}: DrawingCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawingRef = useRef(false);
-  const lastPointRef = useRef<{ x: number; y: number } | null>(null);
+  const lastPointRef = useRef<Point | null>(null);
+  const writeStrokesRef = useRef<Point[][]>([]);
+  const writeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Keeps the canvas's backing resolution matched 1:1 to its rendered box
   // (which spans the full content width, not just the square board — it
@@ -63,6 +91,19 @@ export function DrawingCanvas({ puzzleId, resetToken, mode, className = "" }: Dr
     return () => observer.disconnect();
   }, [puzzleId, resetToken]);
 
+  // Leaving "write" mode mid-gesture abandons whatever was being written —
+  // don't let a stale debounced recognition fire later into a cell the
+  // player has since moved on from.
+  useEffect(() => {
+    if (mode !== "write") {
+      if (writeTimerRef.current) {
+        clearTimeout(writeTimerRef.current);
+        writeTimerRef.current = null;
+      }
+      writeStrokesRef.current = [];
+    }
+  }, [mode]);
+
   function getPoint(e: React.PointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current!;
     const rect = canvas.getBoundingClientRect();
@@ -80,6 +121,11 @@ export function DrawingCanvas({ puzzleId, resetToken, mode, className = "" }: Dr
       ctx.strokeStyle = PENCIL_COLOR;
       ctx.fillStyle = PENCIL_COLOR;
       ctx.lineWidth = PENCIL_WIDTH;
+    } else if (mode === "write") {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = WRITE_COLOR;
+      ctx.fillStyle = WRITE_COLOR;
+      ctx.lineWidth = WRITE_WIDTH;
     } else {
       // Fully opaque regardless of the pencil's last color/alpha, so a
       // single pass over a mark erases it completely instead of fading it.
@@ -90,8 +136,90 @@ export function DrawingCanvas({ puzzleId, resetToken, mode, className = "" }: Dr
     }
   }
 
+  // The selected cell's on-screen rect, converted into this canvas's pixel
+  // space and padded generously so a stroke that overflows the cell a bit is
+  // still captured whole.
+  function getSelectedCellRectPx() {
+    const canvas = canvasRef.current;
+    const boardEl = boardRef.current;
+    if (!canvas || !boardEl || selectedCell === null) return null;
+    const canvasRect = canvas.getBoundingClientRect();
+    const boardRect = boardEl.getBoundingClientRect();
+    if (canvasRect.width === 0 || canvasRect.height === 0) return null;
+
+    const row = Math.floor(selectedCell / 9);
+    const col = selectedCell % 9;
+    const cellW = boardRect.width / 9;
+    const cellH = boardRect.height / 9;
+    const padX = cellW * 0.5;
+    const padY = cellH * 0.5;
+    const left = boardRect.left + col * cellW - padX;
+    const top = boardRect.top + row * cellH - padY;
+    const scaleX = canvas.width / canvasRect.width;
+    const scaleY = canvas.height / canvasRect.height;
+
+    return {
+      x: (left - canvasRect.left) * scaleX,
+      y: (top - canvasRect.top) * scaleY,
+      width: (cellW + padX * 2) * scaleX,
+      height: (cellH + padY * 2) * scaleY,
+    };
+  }
+
+  async function processWrittenStrokes() {
+    const strokes = writeStrokesRef.current;
+    writeStrokesRef.current = [];
+    const canvas = canvasRef.current;
+    const rect = getSelectedCellRectPx();
+    if (!canvas || !rect || strokes.length === 0) return;
+
+    const off = document.createElement("canvas");
+    off.width = Math.max(1, Math.round(rect.width));
+    off.height = Math.max(1, Math.round(rect.height));
+    const octx = off.getContext("2d");
+    if (!octx) return;
+    octx.lineCap = "round";
+    octx.lineJoin = "round";
+    octx.strokeStyle = "black";
+    octx.fillStyle = "black";
+    octx.lineWidth = WRITE_WIDTH;
+    for (const stroke of strokes) {
+      if (stroke.length === 0) continue;
+      if (stroke.length === 1) {
+        octx.beginPath();
+        octx.arc(stroke[0].x - rect.x, stroke[0].y - rect.y, octx.lineWidth / 2, 0, Math.PI * 2);
+        octx.fill();
+        continue;
+      }
+      octx.beginPath();
+      octx.moveTo(stroke[0].x - rect.x, stroke[0].y - rect.y);
+      for (let i = 1; i < stroke.length; i++) {
+        octx.lineTo(stroke[i].x - rect.x, stroke[i].y - rect.y);
+      }
+      octx.stroke();
+    }
+
+    const imgData = octx.getImageData(0, 0, off.width, off.height);
+    const coverage = new Float32Array(off.width * off.height);
+    for (let i = 0; i < coverage.length; i++) coverage[i] = imgData.data[i * 4 + 3] / 255;
+    const mnistInput = prepareMnistInput(coverage, off.width, off.height);
+
+    // Each attempt is independent: clear the scratch either way so the
+    // player always starts their next try from a clean cell.
+    const vctx = canvas.getContext("2d");
+    vctx?.clearRect(rect.x, rect.y, rect.width, rect.height);
+    saveDrawing(puzzleId, canvas.toDataURL("image/png"));
+
+    if (!mnistInput) return;
+    const { digit, confidence } = await recognizeDigitImage(mnistInput);
+    if (confidence >= WRITE_CONFIDENCE_THRESHOLD) {
+      onRecognizedDigit(digit);
+    }
+  }
+
   function handlePointerDown(e: React.PointerEvent<HTMLCanvasElement>) {
     if (mode === "input") return;
+    if (mode === "write" && selectedCell === null) return;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
@@ -100,6 +228,14 @@ export function DrawingCanvas({ puzzleId, resetToken, mode, className = "" }: Dr
     isDrawingRef.current = true;
     const point = getPoint(e);
     lastPointRef.current = point;
+
+    if (mode === "write") {
+      if (writeTimerRef.current) {
+        clearTimeout(writeTimerRef.current);
+        writeTimerRef.current = null;
+      }
+      writeStrokesRef.current.push([point]);
+    }
 
     // Draw a dot immediately so a simple tap (no drag) still marks/erases.
     applyToolStyle(ctx);
@@ -122,6 +258,11 @@ export function DrawingCanvas({ puzzleId, resetToken, mode, className = "" }: Dr
     ctx.lineTo(point.x, point.y);
     ctx.stroke();
 
+    if (mode === "write") {
+      const current = writeStrokesRef.current[writeStrokesRef.current.length - 1];
+      current?.push(point);
+    }
+
     lastPointRef.current = point;
   }
 
@@ -131,6 +272,14 @@ export function DrawingCanvas({ puzzleId, resetToken, mode, className = "" }: Dr
     lastPointRef.current = null;
     const canvas = canvasRef.current;
     if (canvas) saveDrawing(puzzleId, canvas.toDataURL("image/png"));
+
+    if (mode === "write") {
+      if (writeTimerRef.current) clearTimeout(writeTimerRef.current);
+      writeTimerRef.current = setTimeout(() => {
+        writeTimerRef.current = null;
+        void processWrittenStrokes();
+      }, WRITE_DEBOUNCE_MS);
+    }
   }
 
   return (

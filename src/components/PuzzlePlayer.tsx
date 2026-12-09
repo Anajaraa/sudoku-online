@@ -10,6 +10,7 @@ import {
   EyeOff,
   PartyPopper,
   Pencil,
+  PenLine,
   RotateCcw,
   Trash2,
 } from "lucide-react";
@@ -42,6 +43,7 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
   const [drawMode, setDrawMode] = useState<DrawMode>("input");
   const [drawingResetToken, setDrawingResetToken] = useState(0);
   const [showTimer, setShowTimerState] = useState(true);
+  const boardElRef = useRef<HTMLDivElement>(null);
 
   const baseElapsedRef = useRef(0);
   const startTimestampRef = useRef(0);
@@ -284,6 +286,7 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
       <div className="relative">
         <div className="relative mx-auto w-full max-w-[min(92vw,520px)] aspect-square rounded-[28px] bg-[var(--kawaii-surface)] p-5 sm:p-7 shadow-sm">
           <SudokuBoard
+            ref={boardElRef}
             puzzle={puzzle.puzzle}
             board={board}
             selected={selected}
@@ -295,11 +298,26 @@ export function PuzzlePlayer({ difficulty, puzzle }: PuzzlePlayerProps) {
           puzzleId={puzzle.id}
           resetToken={drawingResetToken}
           mode={drawMode}
+          boardRef={boardElRef}
+          selectedCell={selected}
+          onRecognizedDigit={(digit) => handleInput(String(digit))}
           className="absolute inset-0"
         />
       </div>
 
       <div className="mx-auto mt-3 flex max-w-[min(92vw,520px)] flex-wrap items-center justify-center gap-2">
+        <button
+          onClick={() => setDrawMode((m) => (m === "write" ? "input" : "write"))}
+          disabled={selected === null}
+          title={selected === null ? "Selecione uma célula primeiro" : undefined}
+          className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition disabled:opacity-40 ${
+            drawMode === "write"
+              ? "bg-[var(--kawaii-pink-deep)] text-white shadow-md"
+              : "bg-[var(--kawaii-surface)] text-[var(--kawaii-ink-soft)] hover:bg-[var(--kawaii-pink)]/50"
+          }`}
+        >
+          <PenLine className="size-4" /> Escrever
+        </button>
         <button
           onClick={() => setDrawMode((m) => (m === "pencil" ? "input" : "pencil"))}
           className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition ${

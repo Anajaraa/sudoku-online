@@ -1,5 +1,6 @@
 "use client";
 
+import { forwardRef } from "react";
 import { BOX_COLORS, boxIndexForCell } from "@/lib/palette";
 
 interface SudokuBoardProps {
@@ -11,19 +12,16 @@ interface SudokuBoardProps {
   className?: string;
 }
 
-export function SudokuBoard({
-  puzzle,
-  board,
-  selected,
-  onSelect,
-  locked,
-  className = "",
-}: SudokuBoardProps) {
+export const SudokuBoard = forwardRef<HTMLDivElement, SudokuBoardProps>(function SudokuBoard(
+  { puzzle, board, selected, onSelect, locked, className = "" },
+  ref
+) {
   const selRow = selected !== null ? Math.floor(selected / 9) : null;
   const selCol = selected !== null ? selected % 9 : null;
 
   return (
     <div
+      ref={ref}
       className={`h-full w-full rounded-2xl overflow-hidden border-[3px] border-[var(--board-ink)] shadow-lg bg-[var(--board-ink)] ${className}`}
     >
       <div className="grid grid-cols-9 grid-rows-9 gap-[2px] h-full w-full">
@@ -78,4 +76,4 @@ export function SudokuBoard({
       </div>
     </div>
   );
-}
+});
